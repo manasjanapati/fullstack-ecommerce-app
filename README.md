@@ -1,5 +1,7 @@
 # Fullstack E-Commerce Application
 
+[![CI](https://github.com/manasjanapati/fullstack-ecommerce-app/actions/workflows/ci.yml/badge.svg)](https://github.com/manasjanapati/fullstack-ecommerce-app/actions/workflows/ci.yml)
+
 A modern, production-style fullstack e-commerce web application built using React, Spring Boot, PostgreSQL, JWT Authentication, and Cloud Deployment.
 
 ---
@@ -223,6 +225,23 @@ http://localhost:8080
 
 ---
 
+## Run Tests
+
+```bash
+./mvnw test
+```
+
+The tests use an in-memory H2 database, so no PostgreSQL or secrets are needed. They cover:
+
+- **Checkout:** order totals, stock reduction, empty cart, out-of-stock items, and a database test that a failed checkout rolls back all stock changes
+- **Cart:** the stock check counts what is already in the cart
+- **JWT:** token round trip, tampered tokens, tokens signed with another key
+- **API (full application):** register → login → authenticated request, 401 for a wrong password, 400 for a duplicate email, cart requires login, customers cannot reach admin endpoints
+
+GitHub Actions runs the backend tests and the frontend build on every push and pull request.
+
+---
+
 # Frontend Setup
 
 ## Navigate to Frontend
@@ -340,6 +359,9 @@ Powered by:
 # Security Features
 
 - JWT Authentication
+- BCrypt password hashing
+- Clear error codes (400 bad request, 401 wrong login, 403 forbidden, 404 not found); internal error details are logged, not sent to the client
+- Transactional checkout (no partial stock updates)
 - Environment Variable Configuration
 - Role-Based Access Control
 - Secure Cloudinary Integration

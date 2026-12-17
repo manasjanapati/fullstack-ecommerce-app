@@ -1,5 +1,7 @@
 package com.ecommerce.backend.service;
 
+import com.ecommerce.backend.exception.BadRequestException;
+import com.ecommerce.backend.exception.InvalidCredentialsException;
 import com.ecommerce.backend.dto.auth.LoginRequest;
 import com.ecommerce.backend.dto.auth.RegisterRequest;
 import com.ecommerce.backend.entity.Role;
@@ -27,7 +29,7 @@ public class AuthService {
                 .isPresent();
 
         if(exists) {
-            throw new RuntimeException(
+            throw new BadRequestException(
                     "Email already exists"
             );
         }
@@ -53,9 +55,7 @@ public class AuthService {
         User user = userRepository.findByEmail(
                 request.getEmail()
         ).orElseThrow(() ->
-                new RuntimeException(
-                        "Invalid email or password"
-                ));
+                new InvalidCredentialsException());
 
         boolean matches = passwordEncoder.matches(
                 request.getPassword(),
@@ -63,9 +63,7 @@ public class AuthService {
         );
 
         if(!matches) {
-            throw new RuntimeException(
-                    "Invalid email or password"
-            );
+            throw new InvalidCredentialsException();
         }
 
         String token = jwtService.generateToken(

@@ -2,16 +2,19 @@ package com.ecommerce.backend.service;
 
 import com.ecommerce.backend.dto.cart.*;
 import com.ecommerce.backend.entity.*;
+import com.ecommerce.backend.exception.BadRequestException;
 import com.ecommerce.backend.exception.ResourceNotFoundException;
 import com.ecommerce.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class CartService {
 
@@ -43,13 +46,6 @@ public class CartService {
                         new ResourceNotFoundException(
                                 "Product not found"
                         ));
-        
-        if(request.getQuantity() > product.getStock()) {
-
-            throw new RuntimeException(
-                    "Insufficient stock available"
-            );
-        }
 
         Cart cart = cartRepository.findByUserId(
                 user.getId()
@@ -70,6 +66,17 @@ public class CartService {
                                 product.getId()
                         )
                         .orElse(null);
+
+        int alreadyInCart =
+                cartItem != null ? cartItem.getQuantity() : 0;
+
+        // The cart total for this product, not just this request, must fit the stock
+        if(alreadyInCart + request.getQuantity() > product.getStock()) {
+
+            throw new BadRequestException(
+                    "Insufficient stock available"
+            );
+        }
 
         if(cartItem != null) {
 
@@ -201,7 +208,7 @@ public class CartService {
         if(request.getQuantity()
                 > cartItem.getProduct().getStock()) {
 
-            throw new RuntimeException(
+            throw new BadRequestException(
                     "Insufficient stock"
             );
         }

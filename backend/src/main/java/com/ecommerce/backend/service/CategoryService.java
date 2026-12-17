@@ -3,6 +3,7 @@ package com.ecommerce.backend.service;
 import com.ecommerce.backend.dto.category.CategoryRequestDTO;
 import com.ecommerce.backend.dto.category.CategoryResponseDTO;
 import com.ecommerce.backend.entity.Category;
+import com.ecommerce.backend.exception.BadRequestException;
 import com.ecommerce.backend.exception.ResourceNotFoundException;
 import com.ecommerce.backend.repository.CategoryRepository;
 import com.ecommerce.backend.repository.ProductRepository;
@@ -131,7 +132,7 @@ public class CategoryService {
                 ).hasContent();
 
         if(hasProducts) {
-            throw new RuntimeException(
+            throw new BadRequestException(
                     "Cannot delete category with products"
             );
         }

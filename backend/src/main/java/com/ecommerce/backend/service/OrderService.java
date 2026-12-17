@@ -2,11 +2,13 @@ package com.ecommerce.backend.service;
 
 import com.ecommerce.backend.dto.order.*;
 import com.ecommerce.backend.entity.*;
+import com.ecommerce.backend.exception.BadRequestException;
 import com.ecommerce.backend.exception.ResourceNotFoundException;
 import com.ecommerce.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -22,6 +24,8 @@ public class OrderService {
     private final OrderItemRepository orderItemRepository;
     private final ProductRepository productRepository;
 
+    // One transaction: if any item is out of stock, no stock is taken for the others either
+    @Transactional
     public OrderResponse checkout(CheckoutRequest request) {
         String orderNumber = "ORD-" + System.currentTimeMillis();
 
@@ -45,7 +49,7 @@ public class OrderService {
                 ));
 
         if(cart.getItems().isEmpty()) {
-            throw new RuntimeException(
+            throw new BadRequestException(
                     "Cart is empty"
             );
         }
@@ -62,7 +66,7 @@ public class OrderService {
             if(cartItem.getQuantity()
                     > product.getStock()) {
 
-                throw new RuntimeException(
+                throw new BadRequestException(
                         product.getName()
                                 + " is out of stock"
                 );
